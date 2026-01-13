@@ -1,23 +1,27 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.ML;
-using static Irimia_Madalina_Lab4_BAMI.PricePredictionModel;
-using static PricePrediction.MLModel;
+using Irimia_Madalina_Lab4_BAMI; // Namespace-ul principal al proiectului Lab 4
 
-namespace Price_Prediction.Controllers
+namespace Irimia_Madalina_Lab4_BAMI.Controllers
 {
-    public IActionResult Price(ModelInput input)
+    public class PredictionController : Controller
     {
-        // Load the model
-        MLContext mlContext = new MLContext();
-        // Create predection engine related to the loaded train model
-        ITransformer mlModel =
-       mlContext.Model.Load(@"..\PricePredictionModel.mlnet", out var modelInputSchema);
-        var predEngine = mlContext.Model.CreatePredictionEngine<ModelInput,
-       ModelOutput>(mlModel);
-        // Try model on sample data to predict fair price
-        ModelOutput result = predEngine.Predict(input);
-        ViewBag.Price = result.Score;
-        return View(input);
+        [HttpGet]
+        public IActionResult PredictDuration()
+        {
+            return View();
+        }
 
+        [HttpPost]
+        public IActionResult PredictDuration(DurationPredictionModel.ModelInput input)
+        {
+            // Folosește noul model creat pentru durată
+            var result = DurationPredictionModel.Predict(input);
+
+            // Salvăm rezultatul pentru a-l afișa în View
+            ViewBag.Duration = result.Score; // Score va fi timpul în secunde
+
+            return View(input);
+        }
     }
 }

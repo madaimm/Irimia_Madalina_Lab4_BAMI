@@ -1,0 +1,22 @@
+﻿@model Irimia_Madalina_Lab4_BAMI.DurationPredictionModel.ModelInput
+
+<h2>Estimare Durată Cursă Taxi</h2>
+<hr />
+<form asp-action="PredictDuration" method="post">
+    <div class="form-group">
+        <label>Număr pasageri:</label>
+        <input asp-for="Passenger_count" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Distanță cursă (mile):</label>
+        <input asp-for="Trip_distance" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-success">Estimează Durata</button>
+</form>
+
+@if (ViewBag.Duration != null)
+{
+    <div class="alert alert-info mt-3">
+        <h4>Durata estimată: @Math.Round(ViewBag.Duration / 60, 2) minute</h4>
+    </div>
+}

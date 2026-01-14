@@ -1,35 +1,66 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Irimia_Madalina_Lab4_BAMI;
+using Irimia_Madalina_Lab4_BAMI.Data;   // Necesar pentru AppDbContext
+using Irimia_Madalina_Lab4_BAMI.Models; // Necesar pentru PredictionHistory
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.ML;
-using Irimia_Madalina_Lab4_BAMI; // Namespace-ul tău principal
+using System;
 
 namespace Irimia_Madalina_Lab4_BAMI.Controllers
 {
     public class PredictionController : Controller
     {
-        // Metoda pentru afișarea paginii
+        private readonly AppDbContext _context;
+
+        // Injectăm contextul bazei de date
+        public PredictionController(AppDbContext context)
+        {
+            _context = context;
+        }
+
         [HttpGet]
         public IActionResult Price()
         {
             return View();
         }
 
-        // Metoda pentru procesarea formularului (aici se face predicția)
+  
+
         [HttpPost]
-        public IActionResult Price(PricePredictionModel.ModelInput input)
+        public async Task<IActionResult> Price(PricePredictionModel.ModelInput input)
         {
-            // Verificăm dacă regulile de [Range] din ModelInput sunt respectate
             if (!ModelState.IsValid)
             {
                 return View(input);
             }
 
-            // Realizăm predicția folosind modelul ML.NET
             var result = PricePredictionModel.Predict(input);
-
-            // Trimitem rezultatul către View
             ViewBag.Price = result.Score;
 
+            // Salvarea în baza de date conform Sarcinii 7
+            var history = new PredictionHistory
+            {
+                PassengerCount = input.Passenger_count,
+                TripTimeInSecs = input.Trip_time_in_secs,
+                TripDistance = input.Trip_distance,
+                PaymentType = input.Payment_type,
+                PredictedPrice = result.Score,
+                CreatedAt = DateTime.Now
+            };
+
+            _context.PredictionHistories.Add(history);
+            await _context.SaveChangesAsync();
+
             return View(input);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> History()
+        {
+            var history = await _context.PredictionHistories
+                .OrderByDescending(p => p.CreatedAt)
+                .ToListAsync();
+            return View(history);
         }
     }
 }

@@ -1,23 +1,35 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.ML;
-using static Irimia_Madalina_Lab4_BAMI.PricePredictionModel;
-using static PricePrediction.MLModel;
+using Irimia_Madalina_Lab4_BAMI; // Namespace-ul tău principal
 
-namespace Price_Prediction.Controllers
+namespace Irimia_Madalina_Lab4_BAMI.Controllers
 {
-    public IActionResult Price(ModelInput input)
+    public class PredictionController : Controller
     {
-        // Load the model
-        MLContext mlContext = new MLContext();
-        // Create predection engine related to the loaded train model
-        ITransformer mlModel =
-       mlContext.Model.Load(@"..\PricePredictionModel.mlnet", out var modelInputSchema);
-        var predEngine = mlContext.Model.CreatePredictionEngine<ModelInput,
-       ModelOutput>(mlModel);
-        // Try model on sample data to predict fair price
-        ModelOutput result = predEngine.Predict(input);
-        ViewBag.Price = result.Score;
-        return View(input);
+        // Metoda pentru afișarea paginii
+        [HttpGet]
+        public IActionResult Price()
+        {
+            return View();
+        }
 
+        // Metoda pentru procesarea formularului (aici se face predicția)
+        [HttpPost]
+        public IActionResult Price(PricePredictionModel.ModelInput input)
+        {
+            // Verificăm dacă regulile de [Range] din ModelInput sunt respectate
+            if (!ModelState.IsValid)
+            {
+                return View(input);
+            }
+
+            // Realizăm predicția folosind modelul ML.NET
+            var result = PricePredictionModel.Predict(input);
+
+            // Trimitem rezultatul către View
+            ViewBag.Price = result.Score;
+
+            return View(input);
+        }
     }
 }

@@ -5,6 +5,7 @@ using System;
 using System.Linq;
 using System.IO;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 namespace Irimia_Madalina_Lab4_BAMI
 {
     public partial class PricePredictionModel
@@ -23,6 +24,8 @@ namespace Irimia_Madalina_Lab4_BAMI
             [ColumnName(@"rate_code")]
             public float Rate_code { get; set; }
 
+            // ADAUGĂ LINIA DE MAI JOS:
+            [Range(1, 6, ErrorMessage = "Numărul de pasageri trebuie să fie între 1 și 6.")]
             [LoadColumn(2)]
             [ColumnName(@"passenger_count")]
             public float Passenger_count { get; set; }
@@ -31,6 +34,8 @@ namespace Irimia_Madalina_Lab4_BAMI
             [ColumnName(@"trip_time_in_secs")]
             public float Trip_time_in_secs { get; set; }
 
+            // ADAUGĂ LINIA DE MAI JOS:
+            [Range(0.1, 1000, ErrorMessage = "Distanța trebuie să fie pozitivă.")]
             [LoadColumn(4)]
             [ColumnName(@"trip_distance")]
             public float Trip_distance { get; set; }
@@ -42,7 +47,6 @@ namespace Irimia_Madalina_Lab4_BAMI
             [LoadColumn(6)]
             [ColumnName(@"fare_amount")]
             public float Fare_amount { get; set; }
-
         }
 
         #endregion
